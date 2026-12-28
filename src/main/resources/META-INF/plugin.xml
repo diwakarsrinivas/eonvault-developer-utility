@@ -1,4 +1,4 @@
-﻿<idea-plugin>
+<idea-plugin>
     <id>com.eonvault.developer.utility</id>
     <name>Eonvault Developer Utility</name>
     <vendor>Eonvault</vendor>
@@ -20,23 +20,24 @@
         <group
                 id="eonvault.developer.utility.group"
                 text="Eonvault Developer Utility"
+                popup="true"
                 description="Developer workflows for structured data and logs">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <action
                     id="eonvault.developer.utility.convertStructuredData"
                     class="com.eonvault.developerutility.actions.ConvertStructuredDataAction"
                     text="Convert Structured Data"
-                    description="Run the structured data conversion workflow"/>
+                    description="Convert the selection or the open file between JSON and YAML"/>
             <action
                     id="eonvault.developer.utility.validateStructuredData"
                     class="com.eonvault.developerutility.actions.ValidateStructuredDataAction"
                     text="Validate Structured Data"
-                    description="Run the structured data validation workflow"/>
+                    description="Check the selection or the open file for JSON or YAML errors"/>
             <action
                     id="eonvault.developer.utility.analyzeLogs"
                     class="com.eonvault.developerutility.actions.AnalyzeLogsAction"
                     text="Analyze Logs"
-                    description="Run the log analysis workflow"/>
+                    description="Summarize levels, exceptions and repeated messages in a log"/>
         </group>
     </actions>
 </idea-plugin>

@@ -1,4 +1,4 @@
-﻿import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("java")
@@ -26,6 +26,9 @@ dependencies {
         zipSigner()
     }
 
+    implementation("com.fasterxml.jackson.core:jackson-core:2.18.2")
+    implementation("org.yaml:snakeyaml:2.3")
+
     testImplementation(kotlin("test"))
 }
 
@@ -50,12 +53,14 @@ intellijPlatform {
 
         ideaVersion {
             sinceBuild = "243"
-            untilBuild = "251.*"
+            // No upper bound, so new IDE releases can install the plugin.
+            untilBuild = provider { null }
         }
 
-        description = """
+        description =
+            """
             <p>Developer Utility plugin for JSON/YAML transforms, validation, log analysis, and data tooling.</p>
-        """.trimIndent()
+            """.trimIndent()
 
         vendor {
             name = "Eonvault"
@@ -72,6 +77,11 @@ intellijPlatform {
 tasks {
     test {
         useJUnitPlatform()
+        // The IntelliJ test class loader gives classes no location, and JaCoCo skips those by default.
+        extensions.configure<JacocoTaskExtension> {
+            isIncludeNoLocationClasses = true
+            excludes = listOf("jdk.internal.*")
+        }
         finalizedBy(jacocoTestReport)
     }
 

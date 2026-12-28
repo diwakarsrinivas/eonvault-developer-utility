@@ -1,4 +1,4 @@
-﻿package com.eonvault.developerutility
+package com.eonvault.developerutility
 
 import kotlin.test.Test
 import kotlin.test.assertTrue
