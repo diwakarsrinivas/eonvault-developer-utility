@@ -29,7 +29,8 @@ enum class LogLevel(
 
 object LogAnalyzer {
     private val levelNames =
-        LogLevel.entries
+        LogLevel
+            .values()
             .flatMap { it.names.toList() }
             .sortedByDescending { it.length }
             .joinToString("|")
@@ -84,7 +85,7 @@ object LogAnalyzer {
     private fun levelOf(line: String): LogLevel? {
         val matches = listOfNotNull(levelPattern.find(line), markedLevelPattern.find(line))
         val name = matches.minByOrNull { it.range.first }?.groupValues?.get(1) ?: return null
-        return LogLevel.entries.first { name.uppercase() in it.names }
+        return LogLevel.values().first { name.uppercase() in it.names }
     }
 
     private fun normalize(line: String): String =

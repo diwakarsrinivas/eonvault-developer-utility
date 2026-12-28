@@ -23,7 +23,7 @@ Good to know:
 
 ## Installation
 
-You need an IntelliJ-based IDE, version 2024.3 or later.
+You need an IntelliJ-based IDE, version 2023.1 or later.
 
 1. Download the plugin zip from the [Releases page](https://github.com/diwakarsrinivas/eonvault-developer-utility/releases). Don't unpack it.
 2. In the IDE, open **Settings > Plugins**, click the gear icon, and choose **Install Plugin from Disk...**

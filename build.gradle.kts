@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     id("java")
@@ -34,7 +35,9 @@ dependencies {
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_21)
+        // The oldest supported IDE, 2023.1, runs on Java 17 and brings Kotlin 1.8.
+        jvmTarget.set(JvmTarget.JVM_17)
+        apiVersion.set(KotlinVersion.KOTLIN_1_8)
         freeCompilerArgs.addAll("-Xjsr305=strict")
     }
 }
@@ -43,6 +46,8 @@ java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 intellijPlatform {
@@ -52,7 +57,7 @@ intellijPlatform {
         version = project.version.toString()
 
         ideaVersion {
-            sinceBuild = "243"
+            sinceBuild = "231"
             // No upper bound, so new IDE releases can install the plugin.
             untilBuild = provider { null }
         }

@@ -59,5 +59,5 @@ class DeveloperUtilitySettingsService : PersistentStateComponent<DeveloperUtilit
         (rawValue?.trim()?.toIntOrNull() ?: DEFAULT_LOG_ANALYSIS_PREVIEW_LINE_LIMIT).coerceAtLeast(1)
 
     private fun parseFormat(rawValue: String?): StructuredDataFormat =
-        StructuredDataFormat.entries.firstOrNull { it.name == rawValue } ?: StructuredDataFormat.JSON
+        StructuredDataFormat.values().firstOrNull { it.name == rawValue } ?: StructuredDataFormat.JSON
 }
