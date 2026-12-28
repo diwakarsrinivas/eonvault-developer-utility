@@ -12,22 +12,23 @@ enum class StructuredDataFormat {
     YAML,
 }
 
+/** Text fields, so that one unreadable value in the settings file doesn't discard the others. */
 data class DeveloperUtilitySettingsState(
-    var defaultStructuredDataFormat: String = StructuredDataFormat.JSON.name,
+    var defaultStructuredDataFormat: String? = StructuredDataFormat.JSON.name,
     var persistLastCommandInput: Boolean = true,
-    var logAnalysisPreviewLineLimit: Int = DEFAULT_LOG_ANALYSIS_PREVIEW_LINE_LIMIT
+    var logAnalysisPreviewLineLimit: String? = DEFAULT_LOG_ANALYSIS_PREVIEW_LINE_LIMIT.toString(),
 )
 
 data class DeveloperUtilitySettingsSnapshot(
     val defaultStructuredDataFormat: StructuredDataFormat,
     val persistLastCommandInput: Boolean,
-    val logAnalysisPreviewLineLimit: Int
+    val logAnalysisPreviewLineLimit: Int,
 )
 
 @Service(Service.Level.APP)
 @State(
     name = "DeveloperUtilitySettings",
-    storages = [Storage("eonvaultDeveloperUtility.xml")]
+    storages = [Storage("eonvaultDeveloperUtility.xml")],
 )
 class DeveloperUtilitySettingsService : PersistentStateComponent<DeveloperUtilitySettingsState> {
     private var state = DeveloperUtilitySettingsState()
@@ -38,20 +39,25 @@ class DeveloperUtilitySettingsService : PersistentStateComponent<DeveloperUtilit
         this.state = state.copy()
     }
 
-    fun currentSettings(): DeveloperUtilitySettingsSnapshot = DeveloperUtilitySettingsSnapshot(
-        defaultStructuredDataFormat = parseFormat(state.defaultStructuredDataFormat),
-        persistLastCommandInput = state.persistLastCommandInput,
-        logAnalysisPreviewLineLimit = state.logAnalysisPreviewLineLimit.coerceAtLeast(1)
-    )
+    fun currentSettings(): DeveloperUtilitySettingsSnapshot =
+        DeveloperUtilitySettingsSnapshot(
+            defaultStructuredDataFormat = parseFormat(state.defaultStructuredDataFormat),
+            persistLastCommandInput = state.persistLastCommandInput,
+            logAnalysisPreviewLineLimit = parseLimit(state.logAnalysisPreviewLineLimit),
+        )
 
     fun updateSettings(snapshot: DeveloperUtilitySettingsSnapshot) {
-        state = DeveloperUtilitySettingsState(
-            defaultStructuredDataFormat = snapshot.defaultStructuredDataFormat.name,
-            persistLastCommandInput = snapshot.persistLastCommandInput,
-            logAnalysisPreviewLineLimit = snapshot.logAnalysisPreviewLineLimit.coerceAtLeast(1)
-        )
+        state =
+            DeveloperUtilitySettingsState(
+                defaultStructuredDataFormat = snapshot.defaultStructuredDataFormat.name,
+                persistLastCommandInput = snapshot.persistLastCommandInput,
+                logAnalysisPreviewLineLimit = snapshot.logAnalysisPreviewLineLimit.coerceAtLeast(1).toString(),
+            )
     }
 
-    private fun parseFormat(rawValue: String): StructuredDataFormat =
+    private fun parseLimit(rawValue: String?): Int =
+        (rawValue?.trim()?.toIntOrNull() ?: DEFAULT_LOG_ANALYSIS_PREVIEW_LINE_LIMIT).coerceAtLeast(1)
+
+    private fun parseFormat(rawValue: String?): StructuredDataFormat =
         StructuredDataFormat.entries.firstOrNull { it.name == rawValue } ?: StructuredDataFormat.JSON
 }

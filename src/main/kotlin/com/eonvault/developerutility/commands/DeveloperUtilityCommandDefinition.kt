@@ -5,5 +5,5 @@ data class DeveloperUtilityCommandDefinition(
     val displayName: String,
     val description: String,
     val category: DeveloperUtilityCommandCategory,
-    val requiresOpenProject: Boolean = true
+    val requiresOpenProject: Boolean = true,
 )

@@ -2,30 +2,75 @@ package com.eonvault.developerutility.actions
 
 import com.eonvault.developerutility.commands.DeveloperUtilityCommandContext
 import com.eonvault.developerutility.commands.DeveloperUtilityCommandId
+import com.eonvault.developerutility.commands.DeveloperUtilityCommandInput
+import com.eonvault.developerutility.commands.DeveloperUtilityCommandOutput
 import com.eonvault.developerutility.commands.DeveloperUtilityCommandRegistry
+import com.eonvault.developerutility.commands.DeveloperUtilityCommandResult
 import com.eonvault.developerutility.notifications.DeveloperUtilityNotifier
 import com.eonvault.developerutility.settings.DeveloperUtilitySettingsService
-import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
+import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.components.service
+import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.intellij.openapi.fileEditor.FileEditorManager
+import com.intellij.openapi.progress.ProgressIndicator
+import com.intellij.openapi.progress.Task
+import com.intellij.openapi.project.DumbAwareAction
+import com.intellij.openapi.project.Project
+import com.intellij.testFramework.LightVirtualFile
 
 abstract class DeveloperUtilityCommandAction(
-    private val commandId: DeveloperUtilityCommandId
-) : AnAction() {
+    private val commandId: DeveloperUtilityCommandId,
+) : DumbAwareAction() {
     override fun actionPerformed(event: AnActionEvent) {
-        val settings = service<DeveloperUtilitySettingsService>().currentSettings()
-        val result = service<DeveloperUtilityCommandRegistry>().execute(
-            commandId = commandId,
-            context = DeveloperUtilityCommandContext(
-                project = event.project,
+        val project = event.project
+        val editor =
+            event.getData(CommonDataKeys.EDITOR)
+                ?: project?.let { FileEditorManager.getInstance(it).selectedTextEditor }
+        val context =
+            DeveloperUtilityCommandContext(
+                project = project,
                 source = event.place,
-                settings = settings
+                settings = service<DeveloperUtilitySettingsService>().currentSettings(),
+                input = editor?.let(::readInput),
             )
-        )
+        val registry = service<DeveloperUtilityCommandRegistry>()
+        if (project == null) {
+            DeveloperUtilityNotifier.notify(null, registry.execute(commandId, context))
+            return
+        }
 
-        DeveloperUtilityNotifier.notify(
-            project = event.project,
-            result = result
-        )
+        val title = registry.find(commandId)?.definition?.displayName ?: commandId.name
+        object : Task.Backgroundable(project, title, false) {
+            private lateinit var result: DeveloperUtilityCommandResult<DeveloperUtilityCommandOutput>
+
+            override fun run(indicator: ProgressIndicator) {
+                indicator.isIndeterminate = true
+                result = registry.execute(commandId, context)
+            }
+
+            override fun onSuccess() = show(project, result)
+        }.queue()
+    }
+
+    private fun readInput(editor: Editor): DeveloperUtilityCommandInput {
+        val fileName = FileDocumentManager.getInstance().getFile(editor.document)?.name
+        val selection = editor.selectionModel
+        val selectedText = selection.selectedText
+        if (selectedText.isNullOrBlank()) return DeveloperUtilityCommandInput(editor.document.text, fileName)
+        val firstLine = editor.document.getLineNumber(selection.selectionStart) + 1
+        return DeveloperUtilityCommandInput(selectedText, fileName, firstLine)
+    }
+
+    private fun show(
+        project: Project,
+        result: DeveloperUtilityCommandResult<DeveloperUtilityCommandOutput>,
+    ) {
+        val document = (result as? DeveloperUtilityCommandResult.Success)?.value?.document
+        if (document != null) {
+            FileEditorManager.getInstance(project).openFile(LightVirtualFile(document.fileName, document.content), true)
+        }
+        DeveloperUtilityNotifier.notify(project, result)
     }
 }

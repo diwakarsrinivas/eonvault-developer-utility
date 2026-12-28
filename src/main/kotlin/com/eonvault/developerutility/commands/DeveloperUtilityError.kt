@@ -20,13 +20,13 @@ data class ConfigurationError(
     override val code: DeveloperUtilityErrorCode = DeveloperUtilityErrorCode.INVALID_CONFIGURATION,
     override val message: String,
     override val details: String? = null,
-    override val recoverable: Boolean = true
+    override val recoverable: Boolean = true,
 ) : DeveloperUtilityError
 
 data class ValidationError(
     override val message: String,
     override val details: String? = null,
-    override val recoverable: Boolean = true
+    override val recoverable: Boolean = true,
 ) : DeveloperUtilityError {
     override val code: DeveloperUtilityErrorCode = DeveloperUtilityErrorCode.VALIDATION_FAILED
 }
@@ -34,7 +34,7 @@ data class ValidationError(
 data class ExecutionError(
     override val message: String,
     override val details: String? = null,
-    override val recoverable: Boolean = true
+    override val recoverable: Boolean = true,
 ) : DeveloperUtilityError {
     override val code: DeveloperUtilityErrorCode = DeveloperUtilityErrorCode.EXECUTION_FAILED
 }
@@ -42,7 +42,7 @@ data class ExecutionError(
 data class UnexpectedError(
     override val message: String,
     override val details: String? = null,
-    override val recoverable: Boolean = false
+    override val recoverable: Boolean = false,
 ) : DeveloperUtilityError {
     override val code: DeveloperUtilityErrorCode = DeveloperUtilityErrorCode.UNEXPECTED_FAILURE
 }
