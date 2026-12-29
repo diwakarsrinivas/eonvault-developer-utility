@@ -20,12 +20,10 @@ object StructuredData {
     fun detectFormat(
         text: String,
         fileName: String?,
-    ): StructuredDataFormat =
-        when (fileName?.substringAfterLast('.', "")?.lowercase()) {
-            "json" -> StructuredDataFormat.JSON
-            "yaml", "yml" -> StructuredDataFormat.YAML
-            else -> if (looksLikeJson(text)) StructuredDataFormat.JSON else StructuredDataFormat.YAML
-        }
+    ): StructuredDataFormat {
+        formatOf(fileName)?.let { return it }
+        return if (looksLikeJson(text)) StructuredDataFormat.JSON else StructuredDataFormat.YAML
+    }
 
     /**
      * Returns every document in [text]. JSON always has exactly one.
@@ -41,6 +39,20 @@ object StructuredData {
             StructuredDataFormat.YAML -> YamlFormat.parseAll(text, allowCustomTags)
         }
 
+    /**
+     * Rejects notes, source code and other text that is YAML only because YAML allows a document to be a single string.
+     * A file with a JSON or YAML extension is taken at its word.
+     */
+    fun rejectPlainText(
+        documents: List<Any?>,
+        format: StructuredDataFormat,
+        fileName: String?,
+    ) {
+        if (format == StructuredDataFormat.YAML && formatOf(fileName) == null && documents.all { it is String }) {
+            throw StructuredDataException("This doesn't look like JSON or YAML.")
+        }
+    }
+
     fun write(
         value: Any?,
         format: StructuredDataFormat,
@@ -48,6 +60,13 @@ object StructuredData {
         when (format) {
             StructuredDataFormat.JSON -> JsonFormat.write(value)
             StructuredDataFormat.YAML -> YamlFormat.write(value)
+        }
+
+    private fun formatOf(fileName: String?): StructuredDataFormat? =
+        when (fileName?.substringAfterLast('.', "")?.lowercase()) {
+            "json" -> StructuredDataFormat.JSON
+            "yaml", "yml" -> StructuredDataFormat.YAML
+            else -> null
         }
 
     private fun looksLikeJson(text: String): Boolean {

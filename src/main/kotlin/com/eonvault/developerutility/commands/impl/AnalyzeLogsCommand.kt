@@ -25,13 +25,14 @@ class AnalyzeLogsCommand : TextInputCommand(
     ): DeveloperUtilityCommandOutput {
         val summary = LogAnalyzer.analyze(input.text)
         val levels = summary.levelCounts.entries.joinToString(", ") { (level, count) -> "$count ${level.name}" }
+        val baseName = input.fileName?.substringBeforeLast('.')?.ifEmpty { null } ?: "log"
         return DeveloperUtilityCommandOutput(
             title = definition.displayName,
             message = "Analyzed ${summary.totalLines} lines.",
             details = levels.ifEmpty { "No log levels found." },
             document =
                 GeneratedDocument(
-                    fileName = "log-analysis.txt",
+                    fileName = "$baseName-analysis.txt",
                     content = LogReport.render(summary, context.settings.logAnalysisPreviewLineLimit),
                 ),
         )

@@ -32,6 +32,30 @@ class LogAnalyzerTest {
     }
 
     @Test
+    fun `finds the errors in a Unity log and ignores fields named like a level`() {
+        val summary =
+            LogAnalyzer.analyze(
+                """
+                [Example::Channel] Connected to: "Client" at "2026-01-02T11:55:12.1590265Z"
+                Player connection [100] * "[IP] 192.0.2.1 [Port] 0 [Debug] 1 [PackageName] Editor"
+                [Example::Client] Error: Handshake reported an error:
+                    ResponseCode: 505
+                [Example::Module] Error: Failed to handshake
+                Assets/Player.cs(12,5): error CS0103: The name 'x' does not exist
+                Assets/Player.cs(14,9): warning CS0168: The variable 'y' is never used
+                debug: false
+                This text mentions an error: nothing more
+                """.trimIndent(),
+            )
+
+        assertEquals(mapOf(LogLevel.ERROR to 3, LogLevel.WARN to 1), summary.levelCounts)
+        assertEquals(mapOf(LogLevel.ERROR to 3, LogLevel.WARN to 7), summary.levelFirstLines)
+        val report = LogReport.render(summary, 200)
+        assertContains(report, "ERROR  3  (first on line 3)")
+        assertContains(report, "Lines without a level: 5 of 9")
+    }
+
+    @Test
     fun `report respects the entry limit`() {
         val report = LogReport.render(LogAnalyzer.analyze(log), 1)
 

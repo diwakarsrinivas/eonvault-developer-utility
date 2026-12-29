@@ -18,7 +18,11 @@ object LogReport {
             appendLine("Levels")
             appendLine("------")
             if (summary.levelCounts.isEmpty()) appendLine("No log levels found.")
-            summary.levelCounts.forEach { (level, count) -> appendLine("${level.name.padEnd(5)}  $count") }
+            summary.levelCounts.forEach { (level, count) ->
+                appendLine("${level.name.padEnd(5)}  $count  (first on line ${summary.levelFirstLines[level]})")
+            }
+            val linesWithoutLevel = summary.totalLines - summary.levelCounts.values.sum()
+            if (linesWithoutLevel > 0) appendLine("Lines without a level: $linesWithoutLevel of ${summary.totalLines}")
             section("Exceptions", summary.exceptions, entryLimit)
             section("Errors and warnings", summary.problems, entryLimit)
             section("Repeated messages", summary.repeated, entryLimit)

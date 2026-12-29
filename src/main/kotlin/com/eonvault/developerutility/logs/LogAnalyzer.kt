@@ -9,6 +9,7 @@ data class LogPattern(
 data class LogSummary(
     val totalLines: Int,
     val levelCounts: Map<LogLevel, Int>,
+    val levelFirstLines: Map<LogLevel, Int>,
     val firstTimestamp: String?,
     val lastTimestamp: String?,
     val exceptions: List<LogPattern>,
@@ -37,7 +38,14 @@ object LogAnalyzer {
     private val levelPattern = Regex("\\b($levelNames)\\b")
 
     // Lowercase words such as "error" count only in a level position: [error] or level=error.
-    private val markedLevelPattern = Regex("(?i)(?:\\[|\\blevel\"?\\s*[=:]\\s*\"?)($levelNames)\\b")
+    // A list of fields such as "[Debug] 1 [Name] Editor" is not a level.
+    private val markedLevelPattern =
+        Regex("(?i)(?:\\[|\\blevel\"?\\s*[=:]\\s*\"?)($levelNames)\\b(?!\\]\\s+\\d+\\s+\\[)")
+
+    // "Error: text" at the start of a message, also after a [source] or a file position, and with a code: "error CS0103:".
+    // Only problems count here, because "debug: false" is more likely to be a setting.
+    private val messagePrefixPattern =
+        Regex("(?i)(?:^|[\\]:]\\s)\\s*(FATAL|CRITICAL|SEVERE|ERROR|WARNING|WARN)(?:\\s+[A-Z]+\\d+)?:")
     private val timestampPattern =
         Regex("\\d{4}[-/]\\d{2}[-/]\\d{2}[T ]\\d{2}:\\d{2}:\\d{2}(?:[.,]\\d+)?(?:Z|[+-]\\d{2}:?\\d{2})?")
     private val exceptionPattern = Regex("\\b(?:[a-zA-Z_$][\\w$]*\\.)*[A-Z][\\w$]*(?:Exception|Error)\\b")
@@ -47,6 +55,7 @@ object LogAnalyzer {
 
     fun analyze(text: String): LogSummary {
         val levels = linkedMapOf<LogLevel, Int>()
+        val levelFirstLines = linkedMapOf<LogLevel, Int>()
         val exceptions = Counter()
         val problems = Counter()
         val messages = Counter()
@@ -66,6 +75,7 @@ object LogAnalyzer {
             exceptionPattern.find(line)?.let { exceptions.add(it.value, index + 1) }
             val level = levelOf(line) ?: return@forEachIndexed
             levels.merge(level, 1, Int::plus)
+            levelFirstLines.putIfAbsent(level, index + 1)
             val pattern = normalize(line)
             messages.add(pattern, index + 1)
             if (level <= LogLevel.WARN) problems.add(pattern, index + 1)
@@ -74,6 +84,7 @@ object LogAnalyzer {
         return LogSummary(
             totalLines = total,
             levelCounts = levels.toSortedMap(),
+            levelFirstLines = levelFirstLines,
             firstTimestamp = firstTimestamp,
             lastTimestamp = lastTimestamp,
             exceptions = exceptions.sorted(),
@@ -83,7 +94,7 @@ object LogAnalyzer {
     }
 
     private fun levelOf(line: String): LogLevel? {
-        val matches = listOfNotNull(levelPattern.find(line), markedLevelPattern.find(line))
+        val matches = listOf(levelPattern, markedLevelPattern, messagePrefixPattern).mapNotNull { it.find(line) }
         val name = matches.minByOrNull { it.range.first }?.groupValues?.get(1) ?: return null
         return LogLevel.values().first { name.uppercase() in it.names }
     }

@@ -36,12 +36,12 @@ abstract class DeveloperUtilityCommandAction(
                 input = editor?.let(::readInput),
             )
         val registry = service<DeveloperUtilityCommandRegistry>()
+        val title = registry.find(commandId)?.definition?.displayName ?: commandId.name
         if (project == null) {
-            DeveloperUtilityNotifier.notify(null, registry.execute(commandId, context))
+            DeveloperUtilityNotifier.notify(null, title, registry.execute(commandId, context))
             return
         }
 
-        val title = registry.find(commandId)?.definition?.displayName ?: commandId.name
         object : Task.Backgroundable(project, title, false) {
             private lateinit var result: DeveloperUtilityCommandResult<DeveloperUtilityCommandOutput>
 
@@ -50,7 +50,7 @@ abstract class DeveloperUtilityCommandAction(
                 result = registry.execute(commandId, context)
             }
 
-            override fun onSuccess() = show(project, result)
+            override fun onSuccess() = show(project, title, result)
         }.queue()
     }
 
@@ -65,12 +65,15 @@ abstract class DeveloperUtilityCommandAction(
 
     private fun show(
         project: Project,
+        commandName: String,
         result: DeveloperUtilityCommandResult<DeveloperUtilityCommandOutput>,
     ) {
         val document = (result as? DeveloperUtilityCommandResult.Success)?.value?.document
         if (document != null) {
-            FileEditorManager.getInstance(project).openFile(LightVirtualFile(document.fileName, document.content), true)
+            val editors = FileEditorManager.getInstance(project)
+            val unique = document.withUniqueName(editors.openFiles.map { it.name }.toSet())
+            editors.openFile(LightVirtualFile(unique.fileName, unique.content), true)
         }
-        DeveloperUtilityNotifier.notify(project, result)
+        DeveloperUtilityNotifier.notify(project, commandName, result)
     }
 }

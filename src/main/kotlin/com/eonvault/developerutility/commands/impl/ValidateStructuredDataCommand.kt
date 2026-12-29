@@ -23,6 +23,7 @@ class ValidateStructuredDataCommand : TextInputCommand(
     ): DeveloperUtilityCommandOutput {
         val format = StructuredData.detectFormat(input.text, input.fileName)
         val documents = StructuredData.parse(input.text, format, allowCustomTags = true)
+        StructuredData.rejectPlainText(documents, format, input.fileName)
         return DeveloperUtilityCommandOutput(
             title = definition.displayName,
             message = "Valid $format.",

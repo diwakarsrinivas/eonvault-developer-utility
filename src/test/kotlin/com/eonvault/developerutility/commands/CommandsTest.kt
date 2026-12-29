@@ -47,6 +47,16 @@ class CommandsTest {
     }
 
     @Test
+    fun `the README example is accurate`() {
+        val json = """{"name": "orders", "ports": [8080, 8443], "enabled": true}"""
+
+        assertEquals(
+            "name: orders\nports:\n- 8080\n- 8443\nenabled: true\n",
+            succeed(ConvertStructuredDataCommand(), json, "orders.json").document?.content,
+        )
+    }
+
+    @Test
     fun `convert refuses several documents and validate counts them`() {
         val text = "a: 1\n---\nb: 2\n"
 
@@ -76,6 +86,17 @@ class CommandsTest {
 
         assertEquals("2 ERROR", output.details)
         assertEquals("log-analysis.txt", output.document?.fileName)
+    }
+
+    @Test
+    fun `results have names that can be told apart`() {
+        assertEquals("server-analysis.txt", succeed(AnalyzeLogsCommand(), "ERROR a", "server.log").document?.fileName)
+
+        val document = GeneratedDocument("sample.yaml", "a: 1\n")
+        assertEquals(document, document.withUniqueName(setOf("sample.json")))
+        assertEquals("sample-2.yaml", document.withUniqueName(setOf("sample.yaml")).fileName)
+        assertEquals("sample-3.yaml", document.withUniqueName(setOf("sample.yaml", "sample-2.yaml")).fileName)
+        assertEquals("notes-2", GeneratedDocument("notes", "").withUniqueName(setOf("notes")).fileName)
     }
 
     @Test

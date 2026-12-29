@@ -3,17 +3,24 @@
     <name>Eonvault Developer Utility</name>
     <vendor>Eonvault</vendor>
 
-    <description><![CDATA[
-        Developer utility plugin for JSON/YAML conversion, validation, and log analysis.
-    ]]></description>
+    <!-- The description is in build.gradle.kts. -->
 
     <depends>com.intellij.modules.platform</depends>
+    <!-- Only JetBrains IDEs are supported. Android Studio is a Google product. -->
+    <incompatible-with>com.intellij.modules.androidstudio</incompatible-with>
 
     <extensions defaultExtensionNs="com.intellij">
         <notificationGroup
                 id="eonvault.developer.utility.notifications"
                 displayType="BALLOON"
                 isLogByDefault="true"/>
+        <!-- The new UI uses the icons in icons/expui. -->
+        <iconMapper mappingFile="EonvaultIconMappings.json"/>
+        <toolWindow
+                id="Eonvault"
+                anchor="right"
+                icon="/icons/toolWindow.svg"
+                factoryClass="com.eonvault.developerutility.toolwindow.DeveloperUtilityToolWindowFactory"/>
     </extensions>
 
     <actions>
@@ -24,17 +31,26 @@
                 description="Developer workflows for structured data and logs">
             <add-to-group group-id="ToolsMenu" anchor="last"/>
             <action
+                    id="eonvault.developer.utility.openFile"
+                    icon="AllIcons.Actions.MenuOpen"
+                    class="com.eonvault.developerutility.actions.OpenSupportedFileAction"
+                    text="Open File…"
+                    description="Open a JSON, YAML or log file in the editor"/>
+            <action
                     id="eonvault.developer.utility.convertStructuredData"
+                    icon="AllIcons.Actions.SwapPanels"
                     class="com.eonvault.developerutility.actions.ConvertStructuredDataAction"
                     text="Convert Structured Data"
                     description="Convert the selection or the open file between JSON and YAML"/>
             <action
                     id="eonvault.developer.utility.validateStructuredData"
+                    icon="AllIcons.Actions.Checked"
                     class="com.eonvault.developerutility.actions.ValidateStructuredDataAction"
                     text="Validate Structured Data"
                     description="Check the selection or the open file for JSON or YAML errors"/>
             <action
                     id="eonvault.developer.utility.analyzeLogs"
+                    icon="AllIcons.FileTypes.Text"
                     class="com.eonvault.developerutility.actions.AnalyzeLogsAction"
                     text="Analyze Logs"
                     description="Summarize levels, exceptions and repeated messages in a log"/>

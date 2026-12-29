@@ -38,7 +38,8 @@ kotlin {
         // The oldest supported IDE, 2023.1, runs on Java 17 and brings Kotlin 1.8.
         jvmTarget.set(JvmTarget.JVM_17)
         apiVersion.set(KotlinVersion.KOTLIN_1_8)
-        freeCompilerArgs.addAll("-Xjsr305=strict")
+        // Without jvm-default, Kotlin adds calls to deprecated platform methods to classes such as tool window factories.
+        freeCompilerArgs.addAll("-Xjsr305=strict", "-Xjvm-default=all")
     }
 }
 
@@ -64,7 +65,16 @@ intellijPlatform {
 
         description =
             """
-            <p>Developer Utility plugin for JSON/YAML transforms, validation, log analysis, and data tooling.</p>
+            <p>Convert and validate JSON and YAML, and summarize log files, without leaving the IDE.
+            Your data stays on your computer.</p>
+            <ul>
+                <li><b>Open File:</b> open a JSON, YAML, or log file in the editor.</li>
+                <li><b>Convert Structured Data:</b> turn JSON into YAML, or YAML into JSON.</li>
+                <li><b>Validate Structured Data:</b> find the line and column of the first error.</li>
+                <li><b>Analyze Logs:</b> count log levels, exceptions, and repeated messages.</li>
+            </ul>
+            <p>Click the Eonvault icon in the right side bar, or use Tools &gt; Eonvault Developer Utility.
+            Commands work on the selected text, or on the whole open file.</p>
             """.trimIndent()
 
         vendor {

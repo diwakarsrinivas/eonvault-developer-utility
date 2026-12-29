@@ -31,6 +31,7 @@ class ConvertStructuredDataCommand : TextInputCommand(
                 StructuredDataFormat.YAML -> StructuredDataFormat.JSON
             }
         val documents = StructuredData.parse(input.text, source)
+        StructuredData.rejectPlainText(documents, source, input.fileName)
         if (documents.size > 1) {
             throw StructuredDataException("Found ${documents.size} YAML documents. Select one of them to convert it.")
         }

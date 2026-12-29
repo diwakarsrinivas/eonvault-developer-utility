@@ -9,10 +9,11 @@ import com.intellij.openapi.util.text.StringUtil
 
 object DeveloperUtilityNotifier {
     private const val NOTIFICATION_GROUP_ID = "eonvault.developer.utility.notifications"
-    private const val DEFAULT_TITLE = "Eonvault Developer Utility"
 
+    /** [commandName] is the title when the command fails. A result brings its own. */
     fun notify(
         project: Project?,
+        commandName: String,
         result: DeveloperUtilityCommandResult<DeveloperUtilityCommandOutput>,
     ) {
         val notification =
@@ -27,7 +28,7 @@ object DeveloperUtilityNotifier {
 
                 is DeveloperUtilityCommandResult.Failure ->
                     createNotification(
-                        title = DEFAULT_TITLE,
+                        title = commandName,
                         message =
                             toHtml(result.error.message, result.error.details),
                         type =
