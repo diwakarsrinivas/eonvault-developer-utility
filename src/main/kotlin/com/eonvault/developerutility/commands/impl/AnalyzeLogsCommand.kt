@@ -25,7 +25,9 @@ class AnalyzeLogsCommand : TextInputCommand(
     ): DeveloperUtilityCommandOutput {
         val summary = LogAnalyzer.analyze(input.text)
         val levels = summary.levelCounts.entries.joinToString(", ") { (level, count) -> "$count ${level.name}" }
-        val baseName = input.fileName?.substringBeforeLast('.')?.ifEmpty { null } ?: "log"
+        val sourceName = input.fileName?.substringBeforeLast('.')?.ifEmpty { null } ?: "log"
+        // The report opens as the active file, so a second click analyzes the report itself.
+        val baseName = sourceName.replace(reportNamePattern, "")
         return DeveloperUtilityCommandOutput(
             title = definition.displayName,
             message = "Analyzed ${summary.totalLines} lines.",
@@ -36,5 +38,9 @@ class AnalyzeLogsCommand : TextInputCommand(
                     content = LogReport.render(summary, context.settings.logAnalysisPreviewLineLimit),
                 ),
         )
+    }
+
+    private companion object {
+        val reportNamePattern = Regex("-analysis( \\(\\d+\\))?$")
     }
 }

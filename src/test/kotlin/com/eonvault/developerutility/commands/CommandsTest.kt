@@ -94,9 +94,41 @@ class CommandsTest {
 
         val document = GeneratedDocument("sample.yaml", "a: 1\n")
         assertEquals(document, document.withUniqueName(setOf("sample.json")))
-        assertEquals("sample-2.yaml", document.withUniqueName(setOf("sample.yaml")).fileName)
-        assertEquals("sample-3.yaml", document.withUniqueName(setOf("sample.yaml", "sample-2.yaml")).fileName)
-        assertEquals("notes-2", GeneratedDocument("notes", "").withUniqueName(setOf("notes")).fileName)
+        assertEquals("sample (2).yaml", document.withUniqueName(setOf("sample.yaml")).fileName)
+        assertEquals("sample (3).yaml", document.withUniqueName(setOf("sample.yaml", "sample (2).yaml")).fileName)
+        assertEquals("notes (2)", GeneratedDocument("notes", "").withUniqueName(setOf("notes")).fileName)
+    }
+
+    @Test
+    fun `running a command on its own result again and again keeps names short`() {
+        fun namesAfterRepeating(
+            command: DeveloperUtilityCommand,
+            first: GeneratedDocument,
+        ): List<String> {
+            val tabs = mutableListOf(first)
+            repeat(6) {
+                val result = succeed(command, tabs.last().content, tabs.last().fileName).document!!
+                tabs += result.withUniqueName(tabs.map { it.fileName }.toSet())
+            }
+            return tabs.map { it.fileName }
+        }
+
+        assertEquals(
+            listOf(
+                "sample.json",
+                "sample.yaml",
+                "sample (2).json",
+                "sample (2).yaml",
+                "sample (3).json",
+                "sample (3).yaml",
+                "sample (4).json",
+            ),
+            namesAfterRepeating(ConvertStructuredDataCommand(), GeneratedDocument("sample.json", "{\"a\": 1}")),
+        )
+        assertEquals(
+            listOf("server.log", "server-analysis.txt") + (2..6).map { "server-analysis ($it).txt" },
+            namesAfterRepeating(AnalyzeLogsCommand(), GeneratedDocument("server.log", "ERROR a")),
+        )
     }
 
     @Test
