@@ -79,6 +79,7 @@ intellijPlatform {
 
         vendor {
             name = "Eonvault"
+            url = "https://diwakarsrinivas.github.io/eonvault-developer-utility/"
         }
     }
 
