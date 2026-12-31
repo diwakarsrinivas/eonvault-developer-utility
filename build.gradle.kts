@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "com.eonvault"
-version = "0.1.0"
+version = "0.1.1"
 
 repositories {
     mavenCentral()
@@ -76,12 +76,14 @@ intellijPlatform {
             </ul>
             <p>Click the Eonvault icon in the right side bar, or use Tools &gt; Eonvault Developer Utility.
             Commands work on the selected text, or on the whole open file.</p>
+            <p><a href="https://github.com/diwakarsrinivas/eonvault-developer-utility/issues">Report a problem</a> |
+            <a href="https://github.com/diwakarsrinivas/eonvault-developer-utility">Source code</a></p>
             """.trimIndent()
 
         // Shown as "What's New" on JetBrains Marketplace. Keep it in step with CHANGELOG.md.
         changeNotes =
             """
-            <p>First version, for JetBrains IDEs from 2023.1 onwards.</p>
+            <p>First version on JetBrains Marketplace, for IDEs from 2023.1 onwards.</p>
             <ul>
                 <li>Convert JSON to YAML and YAML to JSON, keeping key order and number precision.</li>
                 <li>Validate JSON and YAML, with the line and column of the first error.</li>
@@ -96,10 +98,16 @@ intellijPlatform {
         }
     }
 
+    // The release workflow sets these. Without them, signPlugin is skipped and the zip stays unsigned.
+    signing {
+        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
+        privateKey = providers.environmentVariable("PRIVATE_KEY")
+    }
+
     pluginVerification {
         ides {
             // Not recommended(): it looks for IntelliJ IDEA Community 2025.3, which JetBrains doesn't publish.
-            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2023.1")
+            // This Gradle plugin version silently skips 2023.x IDEs. Check 2023.1 with the verifier command line.
             ide(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3")
             ide(IntelliJPlatformType.IntellijIdeaUltimate, "2026.3.2")
         }

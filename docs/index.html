@@ -26,6 +26,9 @@
   dd { margin: 0; color: var(--muted); }
   .example { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
   pre { margin: 0; padding: 16px; background: var(--code); border-radius: 8px; overflow-x: auto; font: 14px/1.6 ui-monospace, Consolas, monospace; }
+  figure { margin: 0 0 24px; }
+  figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+  figcaption { color: var(--muted); font-size: .92rem; margin-top: 8px; }
   footer { margin-top: 56px; padding-top: 20px; padding-bottom: 40px; color: var(--muted); font-size: .92rem; }
 </style>
 </head>
@@ -60,6 +63,11 @@ ports:
 - 8443
 enabled: true</pre>
   </div>
+
+  <h2>Screenshots</h2>
+  <figure><img src="screenshots/2-convert.png" width="2560" height="1600" loading="lazy" alt="A JSON file next to the YAML it was converted to"><figcaption>Convert JSON to YAML, or YAML to JSON.</figcaption></figure>
+  <figure><img src="screenshots/3-validate.png" width="2560" height="1600" loading="lazy" alt="A YAML file with a missing bracket, and a message that gives the line and column"><figcaption>Find the line and column of the first error.</figcaption></figure>
+  <figure><img src="screenshots/4-logs.png" width="2560" height="1600" loading="lazy" alt="A log file next to its analysis report"><figcaption>Summarize a log.</figcaption></figure>
 
   <h2>Install</h2>
   <p>You need a JetBrains IDE, version 2023.1 or later. Android Studio is not supported.</p>

@@ -2,6 +2,13 @@
 
 What changed for users in each version, newest first.
 
+## 0.1.1 (2026-12-31)
+
+First version for JetBrains Marketplace. The commands work the same as in 0.1.0.
+
+- The plugin is signed, so IDEs can check that it hasn't been changed.
+- The plugin page links to the source code and to the place to report problems.
+
 ## 0.1.0 (2026-12-31)
 
 First version, for JetBrains IDEs from 2023.1 onwards.

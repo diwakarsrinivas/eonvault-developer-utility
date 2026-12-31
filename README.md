@@ -16,6 +16,10 @@ Click the **Eonvault** icon in the right side bar, or use **Tools > Eonvault Dev
 | Validate Structured Data | Checks JSON or YAML and reports the line and column of the first error |
 | Analyze Logs | Counts log levels, exceptions, and repeated messages, and opens a report in a new tab |
 
+![A JSON file next to the YAML it was converted to](docs/screenshots/2-convert.png)
+
+![A log file next to its analysis report](docs/screenshots/4-logs.png)
+
 ### Try it
 
 1. In the Eonvault panel, click **Open File…** and pick a JSON file such as this one:
@@ -66,7 +70,7 @@ You need JDK 21. The first build downloads the IntelliJ SDK, which is about 1 GB
 
 On Windows, use `gradlew.bat`.
 
-To release, set `version` in `build.gradle.kts` and update `CHANGELOG.md`, then push a matching tag such as `v0.1.0`. GitHub Actions builds the plugin and publishes the release.
+To release, set `version` in `build.gradle.kts` and update `CHANGELOG.md`, then push a matching tag such as `v0.1.0`. GitHub Actions builds and signs the plugin and publishes the release. Signing needs the repository secrets `CERTIFICATE_CHAIN` and `PRIVATE_KEY`, both PEM text.
 
 ## Contributing
 
