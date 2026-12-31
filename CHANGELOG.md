@@ -2,7 +2,7 @@
 
 What changed for users in each version, newest first.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-31)
 
 First version, for JetBrains IDEs from 2023.1 onwards.
 

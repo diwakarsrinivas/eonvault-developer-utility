@@ -1,3 +1,4 @@
+import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -77,6 +78,18 @@ intellijPlatform {
             Commands work on the selected text, or on the whole open file.</p>
             """.trimIndent()
 
+        // Shown as "What's New" on JetBrains Marketplace. Keep it in step with CHANGELOG.md.
+        changeNotes =
+            """
+            <p>First version, for JetBrains IDEs from 2023.1 onwards.</p>
+            <ul>
+                <li>Convert JSON to YAML and YAML to JSON, keeping key order and number precision.</li>
+                <li>Validate JSON and YAML, with the line and column of the first error.</li>
+                <li>Summarize log levels, exceptions, and repeated messages in a log.</li>
+                <li>Open JSON, YAML, and log files from the Eonvault panel.</li>
+            </ul>
+            """.trimIndent()
+
         vendor {
             name = "Eonvault"
             url = "https://diwakarsrinivas.github.io/eonvault-developer-utility/"
@@ -85,7 +98,10 @@ intellijPlatform {
 
     pluginVerification {
         ides {
-            recommended()
+            // Not recommended(): it looks for IntelliJ IDEA Community 2025.3, which JetBrains doesn't publish.
+            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2023.1")
+            ide(IntelliJPlatformType.IntellijIdeaCommunity, "2024.3")
+            ide(IntelliJPlatformType.IntellijIdeaUltimate, "2026.3.2")
         }
     }
 }
