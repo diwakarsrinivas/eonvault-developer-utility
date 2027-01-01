@@ -20,17 +20,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Check that the tag matches the version
         run: grep -qxF "version = \"${GITHUB_REF_NAME#v}\"" build.gradle.kts
-      - name: Check that the signing secrets are set
-        env:
-          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
-          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
-        run: test -n "$CERTIFICATE_CHAIN" && test -n "$PRIVATE_KEY"
-      - name: Test, lint, package and sign
-        env:
-          CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
-          PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
-        run: bash ./gradlew buildPlugin signPlugin --console=plain
+      - name: Test, lint and package
+        run: bash ./gradlew buildPlugin --console=plain
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" build/distributions/*-signed.zip --verify-tag --generate-notes
+        # If the tag was moved, replace the zip on its existing release.
+        run: |
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" build/distributions/*.zip --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" build/distributions/*.zip --verify-tag --generate-notes
+          fi

@@ -11,7 +11,7 @@ plugins {
 }
 
 group = "com.eonvault"
-version = "0.1.1"
+version = "0.1.0"
 
 repositories {
     mavenCentral()
@@ -98,10 +98,13 @@ intellijPlatform {
         }
     }
 
-    // The release workflow sets these. Without them, signPlugin is skipped and the zip stays unsigned.
+    // The key stays on the maintainer's computer. Without it, signPlugin is skipped.
     signing {
-        certificateChain = providers.environmentVariable("CERTIFICATE_CHAIN")
-        privateKey = providers.environmentVariable("PRIVATE_KEY")
+        val keys = File(System.getProperty("user.home"), ".eonvault-signing")
+        if (keys.resolve("private.pem").exists()) {
+            certificateChainFile = keys.resolve("chain.crt")
+            privateKeyFile = keys.resolve("private.pem")
+        }
     }
 
     pluginVerification {

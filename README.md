@@ -70,7 +70,9 @@ You need JDK 21. The first build downloads the IntelliJ SDK, which is about 1 GB
 
 On Windows, use `gradlew.bat`.
 
-To release, set `version` in `build.gradle.kts` and update `CHANGELOG.md`, then push a matching tag such as `v0.1.0`. GitHub Actions builds and signs the plugin and publishes the release. Signing needs the repository secrets `CERTIFICATE_CHAIN` and `PRIVATE_KEY`, both PEM text.
+To release, set `version` in `build.gradle.kts` and update `CHANGELOG.md`, then push a matching tag such as `v0.1.0`. GitHub Actions builds the plugin and publishes an unsigned zip on the Releases page.
+
+For JetBrains Marketplace, run `./gradlew signPlugin` on a computer that has the signing key, and upload the `-signed.zip` from `build/distributions`.
 
 ## Contributing
 
